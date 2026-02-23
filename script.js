@@ -2,7 +2,7 @@ const todoForm = document.getElementById('todo-form');
 const todoInput = document.getElementById('todo-input');
 const todoList = document.getElementById('todo-list');
 
-const todos = JSON.parse(localStorage.getItem('todos')) || [];
+let todos = JSON.parse(localStorage.getItem('todos')) || [];
 
 const saveToLocalStorage = () => {
     localStorage.setItem('todos', JSON.stringify(todos));
@@ -16,12 +16,30 @@ const renderTodos = () => {
         li.innerHTML = `
         <p class="todo-text">${todo.text}</p>
         <div class="actions">
-            <button class="btn-check">done</button>
-            <button class="btn-delete">delete</button>
+            <button class="btn-check" onclick=toggleComplete(${todo.id})>done</button>
+            <button class="btn-delete" onclick=deleteTodo(${todo.id})>delete</button>
         </div>
         `
         todoList.appendChild(li);
     })
+}
+
+window.toggleComplete = function (id) {
+    todos = todos.map((todo) => {
+        if (todo.id === id) {
+            return {...todo, completed: !todo.completed};
+        }
+        return todo
+    })
+    saveToLocalStorage();
+    renderTodos();
+}
+
+window.deleteTodo = function (id) {
+    todos = todos.filter((todo) => todo.id !== id);
+    saveToLocalStorage();
+    renderTodos();
+    console.log(todos);
 }
 
 todoForm.addEventListener('submit', (e) => {
